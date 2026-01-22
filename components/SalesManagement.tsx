@@ -1,11 +1,10 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { Sale, Customer, Order } from '../types';
 import Table from './ui/Table';
 import Button from './ui/Button';
-import { PlusCircle, Calendar, DollarSign, User, X, Trash2, ShoppingCart, Printer, Armchair, FileText, ClipboardList, CheckCircle, Clock, AlertCircle, Edit, Download } from 'lucide-react';
+import { PlusCircle, Calendar, DollarSign, User, X, Trash2, ShoppingCart, Printer, Armchair, FileText, ClipboardList, CheckCircle, Clock, AlertCircle, Edit, ArrowLeft } from 'lucide-react';
 import { useData } from '../context/DataContext';
-import html2pdf from 'html2pdf.js';
 
 const SalesManagement: React.FC = () => {
   const { 
@@ -42,48 +41,8 @@ const SalesManagement: React.FC = () => {
 
   const [quickCustomer, setQuickCustomer] = useState({ name: '', phone: '' });
 
-  // Refactored Print & Download State
-  const [invoiceModalSale, setInvoiceModalSale] = useState<Sale | null>(null);
-  const [pdfAction, setPdfAction] = useState(false);
-  const printModalRef = useRef<HTMLDivElement>(null);
-
-  // This single useEffect handles the entire PDF generation flow.
-  useEffect(() => {
-    // Only run if the modal is meant to be open AND a PDF action was triggered.
-    if (invoiceModalSale && pdfAction && printModalRef.current) {
-      const invoiceElement = document.getElementById('printable-area');
-
-      if (!invoiceElement) {
-        console.error("PDF generation failed: Printable area not found.");
-        // Reset state to prevent getting stuck
-        setInvoiceModalSale(null);
-        setPdfAction(false);
-        return;
-      }
-
-      const opt = {
-        margin: 0,
-        filename: `فاتورة-${invoiceModalSale.id}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, letterRendering: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-
-      // Generate the PDF and handle cleanup
-      html2pdf().from(invoiceElement).set(opt).save().then(() => {
-        // On success, close the modal and reset the action flag
-        setInvoiceModalSale(null);
-        setPdfAction(false);
-      }).catch(err => {
-        console.error("PDF generation failed:", err);
-        alert("حدث خطأ أثناء إنشاء ملف PDF.");
-        // Cleanup on error
-        setInvoiceModalSale(null);
-        setPdfAction(false);
-      });
-    }
-  }, [invoiceModalSale, pdfAction]);
-
+  // Print State
+  const [printingSale, setPrintingSale] = useState<Sale | null>(null);
 
   // --- Handlers for Sales ---
   const handleAddSale = () => {
@@ -313,8 +272,7 @@ const SalesManagement: React.FC = () => {
                                        </span>
                                    </td>
                                    <td className="px-6 py-4 flex gap-2">
-                                       <button onClick={() => { setPdfAction(true); setInvoiceModalSale(sale); }} className="p-2 text-slate-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all" title="تحميل PDF"><Download size={18}/></button>
-                                       <button onClick={() => setInvoiceModalSale(sale)} className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all" title="طباعة"><Printer size={18}/></button>
+                                       <button onClick={() => setPrintingSale(sale)} className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all" title="طباعة"><Printer size={18}/></button>
                                        <button onClick={() => handleDeleteSale(sale.id)} className="p-2 text-red-400 hover:text-red-600 transition-colors"><Trash2 size={18}/></button>
                                    </td>
                                </tr>
@@ -337,8 +295,7 @@ const SalesManagement: React.FC = () => {
                                 <div className="flex justify-between items-center mt-3 pt-3 border-t border-stone-200">
                                     <span className="font-bold text-slate-800">{sale.totalAmount} د.أ</span>
                                     <div className="flex gap-2">
-                                        <button onClick={() => { setPdfAction(true); setInvoiceModalSale(sale); }} className="p-2 bg-green-50 text-green-600 rounded-lg"><Download size={18}/></button>
-                                        <button onClick={() => setInvoiceModalSale(sale)} className="p-2 bg-blue-50 text-blue-600 rounded-lg"><Printer size={18}/></button>
+                                        <button onClick={() => setPrintingSale(sale)} className="p-2 bg-blue-50 text-blue-600 rounded-lg"><Printer size={18}/></button>
                                         <button onClick={() => handleDeleteSale(sale.id)} className="p-2 bg-red-50 text-red-500 rounded-lg"><Trash2 size={18}/></button>
                                     </div>
                                 </div>
@@ -513,19 +470,19 @@ const SalesManagement: React.FC = () => {
         )}
 
         {/* --- PREVIEW & PRINT INVOICE MODAL --- */}
-        {invoiceModalSale && (
-            <div ref={printModalRef} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/80 p-4 md:p-8 backdrop-blur-sm overflow-y-auto">
+        {printingSale && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/80 p-4 md:p-8 backdrop-blur-sm overflow-y-auto">
                 <div className="w-full max-w-2xl bg-white shadow-2xl rounded-xl overflow-hidden flex flex-col max-h-full">
                     {/* Toolbar - HIDDEN IN PRINT */}
                     <div className="p-4 bg-slate-800 text-white flex justify-between items-center no-print shrink-0">
                         <h3 className="font-bold flex items-center gap-2"><FileText size={20}/> معاينة الفاتورة</h3>
-                        <button onClick={() => { setInvoiceModalSale(null); setPdfAction(false); }} className="p-2 hover:bg-slate-700 rounded-full transition-colors"><X size={20}/></button>
+                        <button onClick={() => setPrintingSale(null)} className="p-2 hover:bg-slate-700 rounded-full transition-colors"><X size={20}/></button>
                     </div>
                     
                     {/* Scrollable Content Wrapper */}
                     <div className="flex-1 overflow-y-auto bg-stone-100 p-6 md:p-8">
                         {/* THE PRINTABLE AREA */}
-                        <div id="printable-area" className="bg-white p-8 shadow-sm border border-stone-200 mx-auto max-w-[210mm] text-slate-900">
+                        <div id="printable-area" className="bg-white p-8 shadow-sm border border-stone-200 mx-auto max-w-[210mm] min-h-[297mm] md:min-h-auto text-slate-900">
                             {/* Header */}
                             <div className="flex justify-between items-start mb-8 border-b-2 border-black pb-6">
                                 <div>
@@ -539,16 +496,16 @@ const SalesManagement: React.FC = () => {
                                 </div>
                                 <div className="text-left">
                                     <h2 className="text-xl font-bold text-black">فاتورة بيع</h2>
-                                    <p className="text-sm text-black mt-1 font-mono">رقم: #{invoiceModalSale.id.toString().slice(-6)}</p>
-                                    <p className="text-sm text-black">التاريخ: {invoiceModalSale.saleDate}</p>
+                                    <p className="text-sm text-black mt-1 font-mono">رقم: #{printingSale.id.toString().slice(-6)}</p>
+                                    <p className="text-sm text-black">التاريخ: {printingSale.saleDate}</p>
                                 </div>
                             </div>
 
                             {/* Customer Info */}
                             <div className="mb-8 p-4 border border-black rounded-lg">
                                 <p className="text-sm text-black font-bold mb-1">فاتورة إلى السيد/السادة:</p>
-                                <h3 className="text-lg font-bold text-black">{customers.find(c => c.id === invoiceModalSale.customerId)?.name}</h3>
-                                <p className="text-sm text-black">{customers.find(c => c.id === invoiceModalSale.customerId)?.phone}</p>
+                                <h3 className="text-lg font-bold text-black">{customers.find(c => c.id === printingSale.customerId)?.name}</h3>
+                                <p className="text-sm text-black">{customers.find(c => c.id === printingSale.customerId)?.phone}</p>
                             </div>
 
                             {/* Items Table */}
@@ -562,7 +519,7 @@ const SalesManagement: React.FC = () => {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {invoiceModalSale.items.map((item, idx) => (
+                                    {printingSale.items.map((item, idx) => (
                                         <tr key={idx} className="border-b border-black">
                                             <td className="py-3 px-3 text-black border-l border-black">{item.productName}</td>
                                             <td className="py-3 px-3 text-center text-black border-l border-black">{item.quantity}</td>
@@ -578,15 +535,15 @@ const SalesManagement: React.FC = () => {
                                 <div className="w-1/2 border border-black rounded p-4">
                                     <div className="flex justify-between py-1">
                                         <span className="text-black font-medium">المجموع الكلي:</span>
-                                        <span className="font-bold text-black">{invoiceModalSale.totalAmount.toLocaleString()} د.أ</span>
+                                        <span className="font-bold text-black">{printingSale.totalAmount.toLocaleString()} د.أ</span>
                                     </div>
                                     <div className="flex justify-between py-1 border-t border-dashed border-black mt-2 pt-2">
                                         <span className="text-black font-medium">المبلغ المدفوع:</span>
-                                        <span className="font-bold text-black">{invoiceModalSale.amountPaid.toLocaleString()} د.أ</span>
+                                        <span className="font-bold text-black">{printingSale.amountPaid.toLocaleString()} د.أ</span>
                                     </div>
                                     <div className="flex justify-between py-1 border-t border-black mt-2 pt-2">
                                         <span className="text-black font-bold">المتبقي:</span>
-                                        <span className="font-bold text-black">{(invoiceModalSale.totalAmount - invoiceModalSale.amountPaid).toLocaleString()} د.أ</span>
+                                        <span className="font-bold text-black">{(printingSale.totalAmount - printingSale.amountPaid).toLocaleString()} د.أ</span>
                                     </div>
                                 </div>
                             </div>
@@ -603,7 +560,7 @@ const SalesManagement: React.FC = () => {
                         <Button onClick={() => window.print()} className="bg-slate-800 hover:bg-slate-900 text-white min-w-[150px]" icon={<Printer size={18}/>}>
                             طباعة / حفظ PDF
                         </Button>
-                        <Button onClick={() => { setInvoiceModalSale(null); setPdfAction(false); }} variant="secondary" className="min-w-[100px]">
+                        <Button onClick={() => setPrintingSale(null)} variant="secondary" className="min-w-[100px]">
                             إغلاق
                         </Button>
                     </div>
