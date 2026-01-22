@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Antika Furniture ERP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      @media print {
+        @page {
+            size: A4;
+            margin: 0mm;
+        }
+        
+        body {
+            background-color: white !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        /* Hide everything by default */
+        body > * {
+            display: none !important;
+        }
+        
+        /* Show the root to allow React to render, but hide its children generally */
+        body > #root {
+            display: block !important;
+        }
+
+        #root > * {
+            display: none !important;
+        }
+
+        /* The specific printable area */
+        #printable-area {
+            display: block !important;
+            visibility: visible !important;
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 20px !important;
+            background-color: white !important;
+            z-index: 99999 !important;
+            direction: rtl !important;
+        }
+
+        /* Force visibility for all children */
+        #printable-area * {
+            visibility: visible !important;
+            display: block; /* Default to block, overrides flex sometimes but ensures visibility */
+        }
+        
+        /* Restore Flex/Grid/Table behaviors for layout */
+        #printable-area div, #printable-area span {
+             display: inherit; 
+        }
+
+        /* Force Black Text for EVERYTHING */
+        #printable-area h1, 
+        #printable-area h2, 
+        #printable-area h3, 
+        #printable-area h4, 
+        #printable-area p, 
+        #printable-area span, 
+        #printable-area div, 
+        #printable-area td, 
+        #printable-area th, 
+        #printable-area li, 
+        #printable-area b, 
+        #printable-area strong,
+        #printable-area label {
+            color: #000000 !important;
+            -webkit-text-fill-color: #000000 !important; /* Webkit override */
+            text-shadow: none !important;
+            filter: none !important;
+        }
+
+        /* Fix Tables specifically */
+        #printable-area table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            display: table !important;
+        }
+        #printable-area thead, #printable-area tbody, #printable-area tr {
+            display: table-row-group !important;
+        }
+        #printable-area tr {
+            display: table-row !important;
+        }
+        #printable-area td, #printable-area th {
+            display: table-cell !important;
+            border-bottom: 1px solid #000 !important;
+            padding: 8px !important;
+        }
+
+        /* Fix Icons/SVGs */
+        #printable-area svg {
+            display: inline-block !important;
+            fill: #000000 !important;
+            stroke: #000000 !important;
+            color: #000000 !important;
+        }
+        
+        /* Remove colored backgrounds that might print as grey/black blocks */
+        #printable-area .bg-amber-600,
+        #printable-area .bg-slate-800,
+        #printable-area .bg-gray-50,
+        #printable-area .bg-stone-100 {
+            background-color: transparent !important;
+        }
+
+        .no-print {
+          display: none !important;
+        }
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
+    "recharts": "https://esm.sh/recharts@^3.6.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-to-print": "https://esm.sh/react-to-print@^3.2.0",
+    "html2pdf.js": "https://esm.sh/html2pdf.js@0.10.1"
+  }
+}
+</script>
+</head>
+  <body class="bg-gray-100">
+    <div id="root"></div>
+  </body>
+</html>
